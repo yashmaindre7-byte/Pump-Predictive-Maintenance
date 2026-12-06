@@ -1,0 +1,33 @@
+
+PROJECT: Predictive Maintenance for Centrifugal Pumps
+
+REFERENCE DATASET ANALYSIS
+
+1. Time-Domain Analysis
+- Calculated vibration RMS values for X, Y and Z axes.
+- Saved cavitation feature table.
+- Generated RMS comparison graph.
+
+2. Frequency-Domain Analysis
+- Generated FFT graphs for 12 cavitation files.
+- Generated combined Z-axis FFT comparison graph.
+- Extracted peak normalized frequency and FFT magnitude.
+
+3. Important Observation
+- Dominant Z-axis peak frequency is approximately
+  0.084 to 0.085 cycles/sample for most files.
+- Z-axis peak FFT magnitude is higher than X and Y
+  in the analyzed files.
+
+4. Limitation
+- Sampling frequency has not been verified.
+- Frequency values are normalized, not in Hz.
+- Dataset contains cavitation files only.
+- Healthy pump baseline data is not yet available.
+
+5. Next Project Stage
+- Collect healthy vibration data from the actual
+  0.5 HP centrifugal pump.
+- Collect temperature data.
+- Establish a healthy baseline.
+- Develop anomaly detection for condition monitoring.

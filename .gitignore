@@ -1,0 +1,13 @@
+
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Secret/environment files
+.env
+
+# Reference dataset - keep local until its sharing license is confirmed
+data/raw/reference_dataset/

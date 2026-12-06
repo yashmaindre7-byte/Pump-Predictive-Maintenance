@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pump Predictive Maintenance</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #17365d;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #dbeafe;
+        }
+
+        .container {
+            padding: 25px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .demo-banner {
+            background: #fff7ed;
+            color: #9a3412;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #fed7aa;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #00000008;
+        }
+
+        .card h3 {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .value {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .unit {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .status {
+            color: #15803d;
+        }
+
+        .warning {
+            color: #dc2626;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .alert {
+            background: #f8fafc;
+            border-left: 4px solid #22c55e;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .alert.warning-alert {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .small {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Predictive Maintenance Dashboard</h1>
+    <p>Centrifugal Pump Monitoring System</p>
+</header>
+
+<div class="container">
+
+    <div class="demo-banner">
+        DEMO MODE — Sensor values are simulated.
+        Actual pump hardware is not connected.
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Pump Condition</h3>
+            <div class="value status" id="status">Normal</div>
+            <p class="small">Demo status</p>
+        </div>
+
+        <div class="card">
+            <h3>X-Axis Vibration</h3>
+            <div class="value" id="vibrationX">--</div>
+            <span class="unit">Raw demo value</span>
+        </div>
+
+        <div class="card">
+            <h3>Y-Axis Vibration</h3>
+            <div class="value" id="vibrationY">--</div>
+            <span class="unit">Raw demo value</span>
+        </div>
+
+        <div class="card">
+            <h3>Z-Axis Vibration</h3>
+            <div class="value" id="vibrationZ">--</div>
+            <span class="unit">Raw demo value</span>
+        </div>
+
+    </div>
+
+    <div class="content-grid">
+
+        <div>
+
+            <div class="panel">
+                <h2>Vibration Monitoring</h2>
+                <canvas id="vibrationChart"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>Temperature Monitoring</h2>
+                <canvas id="temperatureChart"></canvas>
+            </div>
+
+        </div>
+
+        <div>
+
+            <div class="panel">
+                <h2>Pump Information</h2>
+
+                <p><strong>Pump:</strong> Centrifugal Pump</p>
+                <br>
+                <p><strong>Motor Power:</strong> 0.5 HP</p>
+                <br>
+                <p><strong>Monitoring:</strong> Vibration + Temperature</p>
+                <br>
+                <p><strong>Data Source:</strong> <span id="dataMode">SIMULATED</span></p>
+                <br>
+                <p><strong>Last Update:</strong></p>
+                <p id="lastUpdate" class="small">Waiting for data...</p>
+            </div>
+
+            <div class="panel">
+                <h2>System Alerts</h2>
+
+                <div class="alert" id="alertBox">
+                    <strong id="alertTitle">System Normal</strong>
+                    <p id="alertMessage" class="small">
+                        Waiting for sensor data.
+                    </p>
+                </div>
+
+                <p class="small">
+                    Demo warning limits are temporary and are not
+                    validated pump fault thresholds.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    BE Mechanical Engineering Project | Predictive Maintenance
+</footer>
+
+<script>
+    const labels = [];
+    const xValues = [];
+    const yValues = [];
+    const zValues = [];
+    const temperatureValues = [];
+
+    const vibrationChart = new Chart(
+        document.getElementById("vibrationChart"),
+        {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "X Axis",
+                        data: xValues,
+                        borderWidth: 2,
+                        tension: 0.3
+                    },
+                    {
+                        label: "Y Axis",
+                        data: yValues,
+                        borderWidth: 2,
+                        tension: 0.3
+                    },
+                    {
+                        label: "Z Axis",
+                        data: zValues,
+                        borderWidth: 2,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                animation: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    );
+
+    const temperatureChart = new Chart(
+        document.getElementById("temperatureChart"),
+        {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: "Temperature (°C)",
+                        data: temperatureValues,
+                        borderWidth: 2,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                animation: false,
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        }
+    );
+
+    async function updateDashboard() {
+        try {
+            const response = await fetch("/api/data");
+            const data = await response.json();
+
+            document.getElementById("vibrationX").textContent =
+                data.vibration_x;
+
+            document.getElementById("vibrationY").textContent =
+                data.vibration_y;
+
+            document.getElementById("vibrationZ").textContent =
+                data.vibration_z;
+
+            document.getElementById("status").textContent =
+                data.status;
+
+            document.getElementById("lastUpdate").textContent =
+                data.timestamp;
+
+            document.getElementById("dataMode").textContent =
+                data.data_mode;
+
+            const statusElement = document.getElementById("status");
+            const alertBox = document.getElementById("alertBox");
+
+            if (data.status === "Warning") {
+                statusElement.className = "value warning";
+                alertBox.className = "alert warning-alert";
+
+                document.getElementById("alertTitle").textContent =
+                    "Warning Detected";
+
+                document.getElementById("alertMessage").textContent =
+                    "Simulated sensor values crossed the demo limit.";
+            } else {
+                statusElement.className = "value status";
+                alertBox.className = "alert";
+
+                document.getElementById("alertTitle").textContent =
+                    "System Normal";
+
+                document.getElementById("alertMessage").textContent =
+                    "Simulated values are within demo limits.";
+            }
+
+            const time = new Date().toLocaleTimeString();
+
+            labels.push(time);
+            xValues.push(data.vibration_x);
+            yValues.push(data.vibration_y);
+            zValues.push(data.vibration_z);
+            temperatureValues.push(data.temperature);
+
+            if (labels.length > 20) {
+                labels.shift();
+                xValues.shift();
+                yValues.shift();
+                zValues.shift();
+                temperatureValues.shift();
+            }
+
+            vibrationChart.update();
+            temperatureChart.update();
+
+        } catch (error) {
+            console.error("Dashboard update failed:", error);
+        }
+    }
+
+    updateDashboard();
+
+    setInterval(updateDashboard, 2000);
+</script>
+
+</body>
+</html>
